@@ -295,7 +295,7 @@ inline int KeyCode(const std::string &sdl) {
 
 inline int Run(const std::string &id, const fs::path &engine, const fs::path &rom, const fs::path &folder, bool &full,
     std::wstring start, const std::wstring &from, const std::vector<std::wstring> &rest, const std::vector<recomp::FeatureInfo> &settings) {
-    const fs::path program = engine / "metalslugxx" SLUG_EXE;
+    const fs::path program = MenuProgram(engine / "metalslugxx" SLUG_EXE);
     std::error_code error;
     if (!fs::exists(program, error)) return Fail(id, "The game's program is missing: " + program.u8string());
     xxlaunch::Folders folders = xxgame::FoldersOf(folder, engine);

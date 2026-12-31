@@ -39,6 +39,20 @@
 #endif
 namespace fs = std::filesystem;
 
+// Only the menu text and glyphs differ. Keep the stock engine for every other locale.
+static fs::path MenuProgram(const fs::path &original) {
+#ifdef _WIN32
+    char locale[32] = {};
+    if (GetEnvironmentVariableA("RECOMP_LANGUAGE", locale, sizeof(locale)) == 5 &&
+        std::string(locale) == "zh-CN") {
+        auto chinese = original.parent_path() / (original.stem().wstring() + L"-zh.exe");
+        std::error_code ec;
+        if (fs::is_regular_file(chinese, ec)) return chinese;
+    }
+#endif
+    return original;
+}
+
 // The settings that are read by their place in the list below. The operator's settings (SLUG_OP_...) follow after
 // kOperator.
 enum SettingIndex {
@@ -623,7 +637,7 @@ int main(int argc, char **argv) {
         SetEnvironmentVariableW(L"SLUG_CAPTURES",
             (Shared(folder) / "Recordings").c_str());
         if (new_engine) {
-            program = engine / (id + SLUG_EXE);
+            program = MenuProgram(engine / (id + SLUG_EXE));
             SetEnvironmentVariableA("NEOGEOMP_WIDTH", std::to_string(width).c_str());
             SetEnvironmentVariableA("NEOGEOMP_EXTENDED", view ? "1" : "0");
             // 0 keeps the game's own limits.
@@ -667,7 +681,7 @@ int main(int argc, char **argv) {
             for (const std::string &one : Neogeo(rom, here)) from.push_back(one);
             if (!Unpack(parts, from, files, why))
                 return Fail(id, why);
-            program = engine / (turbo ? "mslug2t" SLUG_EXE : id + SLUG_EXE);
+            program = MenuProgram(engine / (turbo ? "mslug2t" SLUG_EXE : id + SLUG_EXE));
             SetEnvironmentVariableA("SLUG_SETUP",
                 (std::to_string(fast) + " " + std::to_string(view) + " " + (width == 400 ? "1" : "0") +
                     (full || on_crt ? " 1" : " 0"))

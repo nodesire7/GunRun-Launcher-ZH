@@ -76,7 +76,7 @@ inline std::vector<recomp::FeatureInfo> Settings(const std::vector<recomp::Featu
 inline int Run(const std::string &id, const fs::path &engine, const fs::path &rom, const fs::path &folder, bool &full,
     std::wstring load, std::wstring start, const std::wstring &from, const std::vector<std::wstring> &rest,
     const std::vector<recomp::FeatureInfo> &settings) {
-    const fs::path program = engine / "ms6play" SLUG_EXE;
+    const fs::path program = MenuProgram(engine / "ms6play" SLUG_EXE);
     std::error_code error;
     if (!fs::exists(program, error)) return Fail(id, "The game's program is missing: " + program.u8string());
     // The game looks for a file called mslug6.zip. If the player's file has another name, give it that name in our own
