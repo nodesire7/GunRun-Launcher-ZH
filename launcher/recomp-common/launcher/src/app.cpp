@@ -8020,7 +8020,90 @@ void App::export_button(const SavedReplay& one, bool running) {
     }
 }
 
+// GunRun launcher localization by A-FEI. QR Model 2, ECC M, four-module quiet zone.
+// The matrix is embedded so displaying the card makes no network requests.
+static void drive_card(float width, bool interactive) {
+    static constexpr char url[] = "https://pan.gbtgame.me";
+    static constexpr const char* qr[] = {
+        "000000000000000000000000000000000",
+        "000000000000000000000000000000000",
+        "000000000000000000000000000000000",
+        "000000000000000000000000000000000",
+        "000011111110110010100011111110000",
+        "000010000010011010101010000010000",
+        "000010111010101001011010111010000",
+        "000010111010010101100010111010000",
+        "000010111010001011100010111010000",
+        "000010000010110100101010000010000",
+        "000011111110101010101011111110000",
+        "000000000000001010111000000000000",
+        "000010100011010000111001001010000",
+        "000011100101011101011011010110000",
+        "000011010011011000011111111010000",
+        "000001011100001000001100010000000",
+        "000001000110010100010010000010000",
+        "000000110001000001011011000110000",
+        "000011110110010101011000011010000",
+        "000000011101111000110011110000000",
+        "000011101010011110011111100100000",
+        "000000000000110010001000100010000",
+        "000011111110110011001010100010000",
+        "000010000010000110111000100010000",
+        "000010111010011001111111100010000",
+        "000010111010001001011000101100000",
+        "000010111010100100001101110110000",
+        "000010000010001001001111100000000",
+        "000011111110110111001100010010000",
+        "000000000000000000000000000000000",
+        "000000000000000000000000000000000",
+        "000000000000000000000000000000000",
+        "000000000000000000000000000000000",
+    };
+    const ui::Palette& p = ui::palette();
+    ui::gap(24);
+    Card card(width, true);
+    const auto top = ImGui::GetCursorScreenPos();
+    const float pad = px(18);
+    const int n = static_cast<int>(sizeof(qr) / sizeof(qr[0]));
+    const float unit = std::max(1.0f, std::floor(std::min(width - 2 * pad, px(144)) / n));
+    const float side = unit * n;
+    const bool stack = width < side + px(310);
+    const ImVec2 at(std::round(top.x + (stack ? (width - side) / 2 : width - side - pad)), std::round(top.y + pad));
+    auto* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(at, at + ImVec2(side, side), IM_COL32_WHITE);
+    for (int y = 0; y < n; ++y) {
+        for (int x = 0; x < n; ++x) {
+            if (qr[y][x] == '1') {
+                const ImVec2 pos = at + ImVec2(x * unit, y * unit);
+                draw->AddRectFilled(pos, pos + ImVec2(unit, unit), IM_COL32_BLACK);
+            }
+        }
+    }
+    ImGui::SetCursorScreenPos(top + ImVec2(pad, stack ? side + 2 * pad : pad));
+    ImGui::BeginGroup();
+    const float wrap = width - 2 * pad - (stack ? 0 : side + pad);
+    ui::text("Chinese localization by A-FEI", Font::Semibold, 18.0f, p.accent, wrap);
+    ui::gap(5);
+    ui::text("GunRun by deaconblue5", Font::Regular, ui::size::kDetail, p.secondary, wrap);
+    ui::gap(9);
+    ui::text(url, Font::Regular, ui::size::kBody, p.text, wrap);
+    ui::gap(10);
+    static bool failed = false;
+    if (ui::button("Open cloud drive##afei", Kind::Primary, 160.0f) && interactive) {
+        failed = !SDL_OpenURL(url);
+    }
+    if (failed) {
+        ui::text("Open the address above in your browser.", Font::Regular, ui::size::kDetail, p.danger, wrap);
+    }
+    ImGui::EndGroup();
+    const float bottom = std::max(at.y + side, ImGui::GetItemRectMax().y);
+    ImGui::SetCursorScreenPos(ImVec2(top.x, bottom));
+    ui::gap(18);
+    card.end();
+}
+
 void App::tools_page(float width) {
+    drive_card(width, interactive_);
     const bool scenes = collection_->scene_viewer && !recomp::scenes::Shipped(program_folder_, collection_->scene_viewer).empty();
     const bool replays = collection_->replays && collection_->replay_argument;
     if (scenes || replays) {
@@ -12089,7 +12172,9 @@ void App::top_bar(float width) {
         titled_count += collection_ && slots_[which]->has_program() && shown(which) ? 1 : 0;
     }
 #ifdef LAUNCHER_VERSION
-    const std::string under = collection_ ? TrFormat("{} games · {}", {std::to_string(titled_count), LAUNCHER_VERSION}) : std::string(LAUNCHER_VERSION);
+    const std::string under = collection_ ? TrFormat("{} games · {}", {std::to_string(titled_count), LAUNCHER_VERSION}) +
+                                              (width >= px(980) ? " · A-FEI" : "")
+                                          : std::string(LAUNCHER_VERSION);
 #else
     const std::string under = collection_ ? TrFormat("{} games", {std::to_string(titled_count)}) : std::string(about_.subtitle);
 #endif

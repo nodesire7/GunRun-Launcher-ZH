@@ -10,6 +10,8 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
+#include <filesystem>
 #include <unordered_map>
 
 #include "embedded.h"
@@ -69,6 +71,29 @@ void add_font(int index, const char* name) {
     config.OversampleH = 2;
     config.OversampleV = 2;
     g_fonts[index] = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(const_cast<char*>(data.data()), static_cast<int>(data.size()), size::kBody, &config);
+
+    // Inter has no Han glyphs. Merge both weights even in English so the language picker
+    // and Chinese paths work immediately. ImGui 1.92 rasterizes glyphs on demand.
+    namespace fs = std::filesystem;
+    ImFontConfig fallback;
+    fallback.MergeMode = true;
+    fallback.Flags |= ImFontFlags_NoLoadError;
+#ifdef _WIN32
+    const char* root = std::getenv("SystemRoot");
+    const auto folder = fs::u8path(root ? root : "C:\\Windows") / "Fonts";
+    const fs::path fonts[] = {folder / (index ? "msyhbd.ttc" : "msyh.ttc"), folder / "simsun.ttc", folder / "simhei.ttf"};
+#elif defined(__APPLE__)
+    const fs::path fonts[] = {"/System/Library/Fonts/PingFang.ttc"};
+#else
+    const fs::path fonts[] = {"/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+                              "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+                              "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"};
+#endif
+    for (const auto& file : fonts) {
+        if (ImGui::GetIO().Fonts->AddFontFromFileTTF(file.u8string().c_str(), size::kBody, &fallback)) {
+            break;
+        }
+    }
 }
 
 // The ring round whatever the arrow keys or a gamepad are on (nothing while the mouse is in use); `rounding`

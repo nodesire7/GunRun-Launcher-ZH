@@ -149,7 +149,7 @@ def build_launcher():
         text_define('LAUNCHER_HOME_ENV', 'SLUG_LAUNCHER_HOME'),
         text_define('LAUNCHER_OLD_NAME', 'Slug Launcher'),
         text_define('LAUNCHER_PROGRAM', 'gunrun' if LINUX else 'GunRun' if MAC else 'GunRun.exe'),
-        text_define('LAUNCHER_UPDATE_REPO', 'deaconblue5/GunRun'),
+        text_define('LAUNCHER_UPDATE_REPO', 'nodesire7/GunRun-Launcher-ZH'),
         text_define('LAUNCHER_VERSION', version),
         *BASE,
         text_define('RECOMP_MENU_BUTTON_DEFAULT', 'guide'),

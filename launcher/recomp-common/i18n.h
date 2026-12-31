@@ -39,7 +39,8 @@ struct Language {
     const char *name; // in its own words
 };
 // The languages there are tables for, English first
-inline constexpr Language kLanguages[] = {{"en", "English"}, {"pt-BR", "Português (Brasil)"}, {"es", "Español"}};
+inline constexpr Language kLanguages[] = {{"en", "English"}, {"pt-BR", "Português (Brasil)"}, {"es", "Español"},
+                                          {"zh-CN", "简体中文"}};
 
 namespace detail {
     struct State {
@@ -95,6 +96,10 @@ inline std::string Known(std::string code) {
     }
     if (primary == "pt") {
         return "pt-BR"; // (Portugal's Portuguese too: the one table there is)
+    }
+    if (code == "zh" || code == "zh-cn" || code == "zh-sg" || code == "zh-hans" ||
+        code.rfind("zh-hans-", 0) == 0) {
+        return "zh-CN";
     }
     if (primary == "es") {
         return "es";
@@ -233,10 +238,12 @@ inline std::string TrFormat(const char *pattern, std::initializer_list<std::stri
 } // namespace recomp::i18n
 
 #include "i18n_es.h"
+#include "i18n_zh_cn.h"
 #include "i18n_pt_br.h"
 
 inline void recomp::i18n::detail::AddBuiltIn(State &state) {
     AddLocked(state, "pt-BR", kPortuguese, sizeof(kPortuguese) / sizeof(kPortuguese[0]));
+    AddLocked(state, "zh-CN", kChinese, sizeof(kChinese) / sizeof(kChinese[0]));
     AddLocked(state, "es", kSpanish, sizeof(kSpanish) / sizeof(kSpanish[0]));
 }
 

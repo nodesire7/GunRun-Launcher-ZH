@@ -1,3 +1,25 @@
+# GunRun 启动器 · 简体中文
+
+**汉化作者 A-FEI** · [下载 Windows x64 最新版](https://github.com/nodesire7/GunRun-Launcher-ZH/releases/latest) · [网盘](https://pan.gbtgame.me) · [原作 deaconblue5/GunRun](https://github.com/deaconblue5/GunRun)
+
+在上游多语言菜单中加入简体中文，保留英语、西班牙语和巴西葡萄牙语。汉化范围为启动器，游戏本体及游戏内菜单由原版引擎提供。未翻译的提示会显示英文。安装包不含游戏 ROM 或 BIOS。
+
+1. 下载本仓库发布页的 Windows x64 压缩包，解压后运行 `GunRun.exe`。请自备游戏文件。
+2. 启动器默认跟随系统。要手动选择中文，请打开 **Global settings → Language → 简体中文**。Windows 需安装微软雅黑、宋体或黑体。
+3. 在 **文件与网盘** 页查看作者、扫描二维码，或点击 **打开网盘**。只有点击按钮才会请求系统浏览器打开网页。
+4. 使用 **检查更新** 获取本仓库发布的配套版本。首次从上游版迁移时请手动安装本仓库的版本。更新前请备份个人数据。
+
+## 同步与构建
+
+本仓库保留上游历史。维护者检查上游新版本后合并对应标签，更新译文，重新编译并发布。上游发布不会直接覆盖汉化版。源码用户可通过 `git pull --ff-only` 同步本仓库。
+
+- 语言表在 [i18n_zh_cn.h](launcher/recomp-common/i18n_zh_cn.h)，语言识别在 [i18n.h](launcher/recomp-common/i18n.h)。设置环境变量 `RECOMP_I18N_MISSING` 为本地文件路径，可以收集缺失的界面文字。日志可能包含本机路径，请勿直接公开。
+- 按下方上游构建说明准备依赖，克隆时改用本仓库的地址。在仓库根目录执行 `python launcher/build.py launcher`。使用 `GunRun.exe --screenshot test` 可生成各页面截图。
+- 从上游 GitHub Release 获取对应版本的原始压缩包和 SHA-256。执行 `python tools/package_zh.py <官方包路径> <官方SHA256> <新GunRun.exe路径> <输出目录>`，工具只在官方压缩包中替换启动器。将生成的 ZIP 和 `update-windows-x64.txt` 一起发布，版本标签须为 `v` 加 `launcher/VERSION` 的内容。
+- 沿用 [GPL-3.0](LICENSE) 和[上游第三方声明](THIRD_PARTY_NOTICES.md)。以下为原项目文档，其中的发布链接指向上游。
+
+---
+
 <p align="center"><img src="docs/logo.png" alt="GunRun" width="420"></p>
 
 <h1 align="center">GunRun</h1>
